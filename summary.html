@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Summary</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Order Summary</h2>
+
+  <p><strong>Customer Name:</strong> <span id="name"></span></p>
+  <p><strong>Product Name:</strong> <span id="product"></span></p>
+  <p><strong>Quantity:</strong> <span id="quantity"></span></p>
+  <p><strong>Total Amount:</strong> PHP <span id="total"></span></p>
+  <p><strong>Pickup Method:</strong> <span id="pickup"></span></p>
+  <p><strong>Address:</strong> <span id="address"></span></p>
+
+  <h3>Thank you for your order!</h3>
+</div>
+
+<script>
+
+function getCookie(name) {
+  let cname = name + "=";
+  let decodedCookie = decodeURIComponent(document.cookie);
+  let ca = decodedCookie.split(';');
+
+  for (let i = 0; i < ca.length; i++) {
+    let c = ca[i].trim();
+    if (c.indexOf(cname) === 0) {
+      return c.substring(cname.length, c.length);
+    }
+  }
+  return "";
+}
+
+
+let name = getCookie("customerName");
+let product = localStorage.getItem("product");
+let quantity = localStorage.getItem("quantity");
+let pickup = localStorage.getItem("pickup");
+let address = localStorage.getItem("address");
+
+
+let productName = "";
+
+if (product === "value1") {
+  productName = "18 inch x 12 inch";
+} else if (product === "value2") {
+  productName = "12 inch x 8 inch";
+}
+
+
+let price = 1857;
+let total = price * quantity;
+
+document.getElementById("name").textContent = name || "N/A";
+document.getElementById("product").textContent = productName || "N/A";
+document.getElementById("quantity").textContent = quantity || "N/A";
+document.getElementById("total").textContent = total || "0";
+document.getElementById("pickup").textContent = pickup || "N/A";
+document.getElementById("address").textContent = address || "N/A";
+
+</script>
+
+</body>
+</html>

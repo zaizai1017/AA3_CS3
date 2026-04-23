@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Vent it out: Smoke Intake Filtration System</h2>
+  <p> Unlike indoor ventilation systems designed for enclosed spaces, this system is suitable for open-air environments. It combines an exhaust fan with a specialized filter bilayer to capture harmful smoke particles before releasing cleaner air, reducing air pollution in designated smoking zones.  </p>
+
+
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="value1">18 inch x 12 inch </option>
+      <option value="value2">12 inch x 8 inch</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+
+
+function setCookie(name, value, maxAge) {
+  document.cookie = name + "=" + value + "; max-age=" + maxAge + "; path=/";
+}
+
+function getCookie(name) {
+  let cname = name + "=";
+  let decodedCookie = decodeURIComponent(document.cookie);
+  let ca = decodedCookie.split(';');
+
+  for (let i = 0; i < ca.length; i++) {
+    let c = ca[i].trim();
+    if (c.indexOf(cname) === 0) {
+      return c.substring(cname.length, c.length); 
+    }
+  }
+  return "";
+}
+
+function deleteCookie(name) {
+  document.cookie = name + "=; max-age=0; path=/";
+
+}
+
+  // MAIN SUBMIT HANDLER
+// MAIN SUBMIT HANDLER
+function handleOrder() {
+  const errorDisplay = document.getElementById("errorMsg");
+  errorDisplay.innerHTML = "";
+
+  let errors = validateForm();
+
+  if (errors.length > 0) {
+    errorDisplay.innerHTML = errors.join("<br>");
+    return false;
+  }
+
+
+  let name1 = document.getElementById("name").value.trim();
+  let product = document.getElementById("variant").value;
+  let quant = document.getElementById("quantity").value;
+  let method = document.getElementById("pickup").value;
+  let delv = document.getElementById("address").value.trim();
+
+  setCookie("customerName", name1, 86400);
+
+  
+  localStorage.setItem("product", product);
+  localStorage.setItem("quantity", quant);
+  localStorage.setItem("pickup", method);
+  localStorage.setItem("address", delv);
+
+  window.location.href = "summary.html";
+  return false;
+}
+
+function validateForm() {
+  let errors = [];
+
+  
+  let name1 = document.getElementById("name").value.trim();
+  let product = document.getElementById("variant").value;
+  let quant = parseInt(document.getElementById("quantity").value);
+  let method = document.getElementById("pickup").value;
+  let delv = document.getElementById("address").value.trim();
+  let terms = document.getElementById("terms").checked;
+
+  if (!name1) errors.push("Name is required");
+  if (!product) errors.push("Select product size");
+  
+  if (isNaN(quant)) {
+    errors.push("Quantity is required");
+  } else if (quant <= 0) {
+    errors.push("Quantity must be greater than 0");
+  }
+  
+  if (!method) errors.push("Select pickup method");
+
+  if (method === "Delivery" && !delv) {
+    errors.push("Address is required for delivery");
+  }
+  
+  if (!terms) {
+    errors.push("You must accept the terms and conditions.");
+  }
+
+  return errors; 
+}
+
+
+function loadPreviousOrder() {
+  const errorDisplay = document.getElementById("errorMsg");
+  errorDisplay.innerHTML = "";
+
+  let name = getCookie("customerName");
+  let product = localStorage.getItem("product");
+  let quantity = localStorage.getItem("quantity");
+  let pickup = localStorage.getItem("pickup");
+  let address = localStorage.getItem("address");
+
+  if (!name && !product && !quantity && !pickup){
+    errorDisplay.innerHTML = "No previous order data";
+    return;
+  }
+
+  document.getElementById("name").value = name || "";
+  document.getElementById("variant").value = product || "";
+  document.getElementById("quantity").value = quantity || "";
+  document.getElementById("pickup").value = pickup || "";
+  document.getElementById("address").value = address || "";
+}
+
+
+</script>
+
+</body>
+</html>
